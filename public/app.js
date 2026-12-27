@@ -156,3 +156,70 @@ $("askForm").onsubmit=async e=>{e.preventDefault();$("answer").textContent="Chec
 document.querySelectorAll(".suggestions button").forEach(b=>b.onclick=()=>{$("question").value=b.textContent;$("askForm").requestSubmit();});
 async function loadChat(){try{const d=await api("/api/matches/demo/chat");$("chatMessages").innerHTML="";d.messages.forEach(m=>addChat({user:{name:m.name},text:m.text,createdAt:m.createdAt}));}catch{}}
 authUI();refreshScore();loadLeaderboard();loadChat();connect();setInterval(refreshScore,5000);
+
+function renderDemoCricket(){
+  const data = window.KRIKBUZZ_DEMO;
+  if(!data) return;
+
+  const teams = Object.fromEntries(data.teams.map(t => [t.id,t]));
+  const teamName = id => teams[id]?.name || id;
+
+  const upcoming = $("upcomingMatches");
+  const results = $("matchResults");
+  const next = $("nextMatches");
+  const players = $("playerDirectory");
+
+  upcoming.innerHTML = data.matches.map(m => `
+    <article class="panel demo-card">
+      <div class="demo-card-top"><span>${escapeHtml(m.competition)}</span><b>UPCOMING</b></div>
+      <h3>${escapeHtml(teamName(m.home))} <span>vs</span> ${escapeHtml(teamName(m.away))}</h3>
+      <p>${escapeHtml(m.date)} · ${escapeHtml(m.time)}</p>
+      <small>${escapeHtml(m.venue)}</small>
+    </article>
+  `).join("");
+
+  results.innerHTML = data.results.map(r => {
+    const winner = teams[r.winner];
+    const loserId = r.winner === r.home ? r.away : r.home;
+    return `
+      <article class="panel demo-card">
+        <div class="demo-card-top"><span>${escapeHtml(r.competition)}</span><b>COMPLETED · DEMO</b></div>
+        <h3>${escapeHtml(teamName(r.home))} <span>vs</span> ${escapeHtml(teamName(r.away))}</h3>
+        <div class="demo-scores">
+          <span>${escapeHtml(r.homeScore)}</span>
+          <span>${escapeHtml(r.awayScore)}</span>
+        </div>
+        <p class="demo-winner">${escapeHtml(winner?.name || r.winner)} won</p>
+        <small>${escapeHtml(r.margin)} · Defeated ${escapeHtml(teamName(loserId))}</small>
+      </article>
+    `;
+  }).join("");
+
+  next.innerHTML = data.results.map(r => {
+    const fixture = data.nextFixtures.find(f => f.id === r.nextMatch);
+    if(!fixture) return "";
+    const opponent = fixture.home === r.winner ? fixture.away : fixture.home;
+    return `
+      <article class="panel demo-card">
+        <div class="demo-card-top"><span>DEMO CHAMPIONSHIP</span><b>ILLUSTRATIVE</b></div>
+        <h3>${escapeHtml(teamName(r.winner))} <span>vs</span> ${escapeHtml(teamName(opponent))}</h3>
+        <p>${escapeHtml(teamName(r.winner))} advances after its demo win.</p>
+        <small>${escapeHtml(fixture.date)} · ${escapeHtml(fixture.time)} · ${escapeHtml(fixture.venue)}</small>
+        <p class="muted">${escapeHtml(fixture.note)}</p>
+      </article>
+    `;
+  }).join("");
+
+  players.innerHTML = data.teams.map(t => `
+    <article class="panel demo-card">
+      <div class="demo-card-top"><span>PLAYER DIRECTORY</span><b>${escapeHtml(t.short)}</b></div>
+      <h3>${escapeHtml(t.name)}</h3>
+      <div class="demo-player-list">
+        ${t.players.map((name,i) => `<div><span>${i+1}</span>${escapeHtml(name)}</div>`).join("")}
+      </div>
+      <small>Illustrative player list · Not a confirmed playing XI</small>
+    </article>
+  `).join("");
+}
+
+renderDemoCricket();

@@ -1,34 +1,274 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#080d18"><title>Krikbuzz Live — Cricket, in real time</title>
-<link rel="stylesheet" href="/styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <title>Krikbuzz Live — Cricket, in real time</title>
+  <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-<header class="topbar"><a class="brand" href="/"> <span class="brand-mark">K</span> KRikbuzz<span>LIVE</span></a><nav><a href="#match">Live Centre</a><a href="#predict">Predict</a><a href="#ask">Ask AI</a></nav><div class="auth" id="authArea"><button class="ghost" id="loginOpen">Log in</button><button class="primary" id="signupOpen">Join free</button></div></header>
-<main>
-<section class="hero">
-<div class="cricket-art" aria-hidden="true">
-  <div class="pitch-orbit"></div>
-  <div class="cricket-ball"><span></span></div>
-  <div class="cricket-stumps"><i></i><i></i><i></i><b></b></div>
-  <div class="ball-trail"></div>
-</div>
-<div class="hero-live-card">
-  <div class="hero-live-heading"><span class="live-dot"></span> LIVE MATCH <span>DEMO</span></div>
-  <div class="hero-live-score"><strong id="heroScore">0/0</strong><span id="heroOvers">0.0 overs</span></div>
-  <div class="hero-live-footer">Krikbuzz Demo League <span>● LIVE</span></div>
-</div><div class="eyebrow"><i></i> THE MATCH NEVER STOPS</div><h1>Every ball.<br><em>Every moment.</em></h1><p>Your live cricket universe — instant scores, fan predictions and AI-powered match intelligence.</p><a class="primary large" href="#match">Open live match <span>↗</span></a><div class="hero-stats"><div><b>LIVE</b><small>Demo match</small></div><div><b>&lt;1s</b><small>Realtime target</small></div><div><b>AI</b><small>Match companion</small></div></div></section>
-<section id="match" class="section"><div class="section-head"><div><div class="eyebrow">MATCH CENTRE</div><h2>Live scoreboard</h2></div><span class="live-pill"><i></i> LIVE NOW</span></div>
-<div class="score-card"><div class="match-meta"><span>KRikbuzz Demo League</span><span id="matchStatus">1st innings · Live demo</span></div><div class="teams"><div class="team"><div class="team-logo blue">MM</div><div><b>Mumbai Meteors</b><small>Home team</small></div></div><div class="score" id="score">0<span>/0</span><small id="overs">0.0 OVERS</small></div><div class="team right"><div><b>Chennai Chargers</b><small>Away team</small></div><div class="team-logo orange">CC</div></div></div><div class="score-bottom"><span>Run rate <b id="rr">0.00</b></span><span>Legal balls <b id="legal">0</b></span><span>Last update <b id="updated">Waiting…</b></span></div></div>
-<div class="grid two"><div class="panel"><div class="panel-title"><h3>Ball-by-ball</h3><span class="muted">Newest first</span></div><div id="feed" class="feed"><div class="empty">Waiting for the first delivery…</div></div></div><div class="panel"><div class="panel-title"><h3>AI commentary</h3><span class="ai-tag">✦ GEMINI</span></div><div id="commentary" class="commentary"><div class="empty">AI commentary will appear after each ball.</div></div><div class="mini-note">Commentary is generated asynchronously from delivery facts.</div></div></div>
-</section>
-<section id="predict" class="section"><div class="section-head"><div><div class="eyebrow">FAN ARENA</div><h2>Call the over</h2></div><span class="muted">10 pts exact · 3 pts adjacent</span></div><div class="grid two"><div class="panel"><h3>Predict next over runs</h3><p class="muted" id="predictionTarget">Loading next over...</p><div class="buckets"><button data-bucket="0-5">0–5<small>Quiet over</small></button><button data-bucket="6-10">6–10<small>Building</small></button><button data-bucket="11+">11+<small>Explosive</small></button></div><button class="primary full" id="submitPrediction">Submit prediction</button><p id="predictionMsg" class="form-msg">Log in to submit your prediction.</p></div><div class="panel"><div class="panel-title"><h3>Fan leaderboard</h3><span class="ai-tag">TOP FANS</span></div><div id="leaderboard" class="leaderboard"><div class="empty">No scores yet. Be the first to play.</div></div></div></div></section>
-<section class="section"><div class="section-head"><div><div class="eyebrow">THE CROWD</div><h2>Fan chat</h2></div><span class="muted">Keep it respectful</span></div><div class="panel"><div id="chatMessages" class="chat-messages"><div class="empty">Join the conversation.</div></div><form id="chatForm" class="chat-form"><input id="chatText" maxlength="500" placeholder="Say something about the match…" aria-label="Chat message"><button class="primary">Send</button></form><p id="chatMsg" class="form-msg"></p></div></section>
-<section id="ask" class="section"><div class="section-head"><div><div class="eyebrow">MATCH INTELLIGENCE</div><h2>Ask the match</h2></div><span class="ai-tag">✦ AI ASSISTANT</span></div><div class="panel ask-panel"><div class="ask-intro"><div class="ask-icon">✦</div><div><h3>Your cricket analyst, on demand.</h3><p class="muted">Answers are grounded in stored match data. If the data doesn't know, the assistant will say so.</p></div></div><div class="suggestions"><button>Who is the top scorer?</button><button>What is the current run rate?</button><button>How many wickets have fallen?</button></div><form id="askForm" class="chat-form"><input id="question" maxlength="500" placeholder="Ask anything about this match…" aria-label="Question"><button class="primary">Ask AI</button></form><div id="answer" class="answer" aria-live="polite"></div></div></section>
-</main>
-<footer><div class="brand"><span class="brand-mark">K</span> KRikbuzz<span>LIVE</span></div><p>Built for fans. Powered by real-time engineering.</p><small>Demo simulator · Not an official cricket score feed</small></footer>
-<div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-box"><button class="close" id="closeModal" aria-label="Close">×</button><h2 id="modalTitle">Welcome back</h2><form id="authForm"><label id="nameLabel" class="hidden">Name<input id="nameInput" autocomplete="name"></label><label>Email<input id="emailInput" type="email" required autocomplete="email"></label><label>Password<input id="passwordInput" type="password" required minlength="8" autocomplete="current-password"></label><button class="primary full">Continue</button><p id="authError" class="form-msg"></p></form></div></div>
-<script src="/app.js"></script>
-</body></html>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="brand-mark">K</span> Krikbuzz<span>LIVE</span>
+    </a>
+    <nav>
+      <a href="#match">Live Centre</a>
+      <a href="#fixtures">Fixtures</a>
+      <a href="#results">Results</a>
+      <a href="#players">Players</a>
+      <a href="#predict">Predict</a>
+      <a href="#ask">Ask AI</a>
+    </nav>
+    <div class="auth" id="authArea">
+      <button class="ghost" id="loginOpen">Log in</button>
+      <button class="primary" id="signupOpen">Join free</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-live-card">
+        <div class="hero-live-heading">
+          <span class="live-dot"></span> LIVE MATCH <span>DEMO</span>
+        </div>
+        <div class="hero-live-score">
+          <strong id="heroScore">0/0</strong>
+          <span id="heroOvers">0.0 overs</span>
+        </div>
+        <div class="hero-live-footer">
+          Krikbuzz Demo League <span>● LIVE</span>
+        </div>
+      </div>
+
+      <div class="eyebrow"><i></i> THE MATCH NEVER STOPS</div>
+      <h1>Every ball.<br><em>Every moment.</em></h1>
+      <p>Your live cricket universe — instant scores, fan predictions and AI-powered match intelligence.</p>
+      <a class="primary large" href="#match">Open live match <span>↗</span></a>
+
+      <div class="hero-stats">
+        <div><b>LIVE</b><small>Demo match</small></div>
+        <div><b>&lt;1s</b><small>Realtime target</small></div>
+        <div><b>AI</b><small>Match companion</small></div>
+      </div>
+    </section>
+
+    <section id="fixtures" class="section">
+      <div class="section-head">
+        <div>
+          <h2>Upcoming matches</h2>
+        </div>
+        <span class="ai-tag">DEMO FIXTURES</span>
+      </div>
+      <div id="upcomingMatches" class="grid two">
+        <div class="panel empty">Loading upcoming matches...</div>
+      </div>
+    </section>
+
+    <section id="results" class="section">
+      <div class="section-head">
+        <div>
+          <h2>Recent results</h2>
+        </div>
+        <span class="muted">Winners &amp; results</span>
+      </div>
+      <div id="matchResults" class="grid two">
+        <div class="panel empty">Loading results...</div>
+      </div>
+    </section>
+
+    <section id="nextFixtures" class="section">
+      <div class="section-head">
+        <div>
+          <h2>Who plays next?</h2>
+        </div>
+        <span class="ai-tag">WINNER PROGRESSION</span>
+      </div>
+      <div id="nextMatches" class="grid two">
+        <div class="panel empty">Loading next fixtures...</div>
+      </div>
+    </section>
+
+    <section id="players" class="section">
+      <div class="section-head">
+        <div>
+          <h2>Player directory</h2>
+        </div>
+        <span class="muted">Demo player data</span>
+      </div>
+      <div id="playerDirectory" class="grid two">
+        <div class="panel empty">Loading players...</div>
+      </div>
+    </section>
+
+    <section id="match" class="section">
+      <div class="section-head">
+        <div>
+          <h2>Live scoreboard</h2>
+        </div>
+        <span class="live-pill"><i></i> LIVE NOW</span>
+      </div>
+
+      <div class="score-card">
+        <div class="match-meta">
+          <span>Krikbuzz Demo League</span>
+          <span id="matchStatus">1st innings · Live demo</span>
+        </div>
+        <div class="teams">
+          <div class="team">
+            <div class="team-logo">MM</div>
+            <div><b>Mumbai Meteors</b><small>Home team</small></div>
+          </div>
+          <div class="score" id="score">
+            0<span>/0</span><small id="overs">0.0 OVERS</small>
+          </div>
+          <div class="team right">
+            <div><b>Chennai Chargers</b><small>Away team</small></div>
+            <div class="team-logo">CC</div>
+          </div>
+        </div>
+        <div class="score-bottom">
+          <span>Run rate <b id="rr">0.00</b></span>
+          <span>Legal balls <b id="legal">0</b></span>
+          <span>Last update <b id="updated">Waiting…</b></span>
+        </div>
+      </div>
+
+      <div class="grid two">
+        <div class="panel">
+          <div class="panel-title">
+            <h3>Ball-by-ball</h3>
+            <span class="muted">Newest first</span>
+          </div>
+          <div id="feed" class="feed">
+            <div class="empty">Waiting for the first delivery…</div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">
+            <h3>AI commentary</h3>
+            <span class="ai-tag">✦ GEMINI</span>
+          </div>
+          <div id="commentary" class="commentary">
+            <div class="empty">AI commentary will appear after each ball.</div>
+          </div>
+          <div class="mini-note">Commentary is generated asynchronously from delivery facts.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="predict" class="section">
+      <div class="section-head">
+        <div>
+          <h2>Call the over</h2>
+        </div>
+        <span class="muted">10 pts exact · 3 pts adjacent</span>
+      </div>
+
+      <div class="grid two">
+        <div class="panel">
+          <h3>Predict next over runs</h3>
+          <p class="muted" id="predictionTarget">Loading next over...</p>
+          <div class="buckets">
+            <button data-bucket="0-5">0–5<small>Quiet over</small></button>
+            <button data-bucket="6-10">6–10<small>Building</small></button>
+            <button data-bucket="11+">11+<small>Explosive</small></button>
+          </div>
+          <button class="primary full" id="submitPrediction">Submit prediction</button>
+          <p id="predictionMsg" class="form-msg">Log in to submit your prediction.</p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <h3>Fan leaderboard</h3>
+            <span class="ai-tag">TOP FANS</span>
+          </div>
+          <div id="leaderboard" class="leaderboard">
+            <div class="empty">No scores yet. Be the first to play.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>Fan chat</h2>
+        </div>
+        <span class="muted">Keep it respectful</span>
+      </div>
+
+      <div class="panel">
+        <div id="chatMessages" class="chat-messages">
+          <div class="empty">Join the conversation.</div>
+        </div>
+        <form id="chatForm" class="chat-form">
+          <input id="chatText" maxlength="500" placeholder="Say something about the match…" aria-label="Chat message">
+          <button class="primary">Send</button>
+        </form>
+        <p id="chatMsg" class="form-msg"></p>
+      </div>
+    </section>
+
+    <section id="ask" class="section">
+      <div class="section-head">
+        <div>
+          <h2>Ask the match</h2>
+        </div>
+        <span class="ai-tag">✦ AI ASSISTANT</span>
+      </div>
+
+      <div class="panel ask-panel">
+        <div class="ask-intro">
+          <div class="ask-icon">✦</div>
+          <div>
+            <h3>Your cricket analyst, on demand.</h3>
+            <p class="muted">Answers are grounded in stored match data. If the data doesn't know, the assistant will say so.</p>
+          </div>
+        </div>
+        <div class="suggestions">
+          <button>Who is the top scorer?</button>
+          <button>What is the current run rate?</button>
+          <button>How many wickets have fallen?</button>
+        </div>
+        <form id="askForm" class="chat-form">
+          <input id="question" maxlength="500" placeholder="Ask anything about this match…" aria-label="Question">
+          <button class="primary">Ask AI</button>
+        </form>
+        <div id="answer" class="answer" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="brand">
+      <span class="brand-mark">K</span> Krikbuzz<span>LIVE</span>
+    </div>
+    <p>Built for fans. Powered by real-time engineering.</p>
+    <small>Demo simulator · Not an official cricket score feed</small>
+  </footer>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <button class="close" id="closeModal" aria-label="Close">×</button>
+      <h2 id="modalTitle">Welcome back</h2>
+      <form id="authForm">
+        <label id="nameLabel" class="hidden">Name
+          <input id="nameInput" autocomplete="name">
+        </label>
+        <label>Email
+          <input id="emailInput" type="email" required autocomplete="email">
+        </label>
+        <label>Password
+          <input id="passwordInput" type="password" required minlength="8" autocomplete="current-password">
+        </label>
+        <button class="primary full">Continue</button>
+        <p id="authError" class="form-msg"></p>
+      </form>
+    </div>
+  </div>
+
+  <script src="/demo-cricket-data.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
