@@ -12,6 +12,14 @@ async function main() {
       role TEXT NOT NULL DEFAULT 'FAN' CHECK (role IN ('FAN','ADMIN')),
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+    CREATE TABLE IF NOT EXISTS password_reset_tokens (
+      user_id BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      token_hash TEXT NOT NULL UNIQUE,
+      expires_at TIMESTAMPTZ NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS password_reset_tokens_expiry_idx
+      ON password_reset_tokens(expires_at);
     CREATE TABLE IF NOT EXISTS matches (
       id TEXT PRIMARY KEY,
       title TEXT NOT NULL,

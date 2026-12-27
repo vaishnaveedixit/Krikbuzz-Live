@@ -43,6 +43,7 @@ app.post("/api/auth/login", async (req,res,next)=>{
     res.json({token:signToken(user),user});
   } catch(e){next(e);}
 });
+
 app.get("/api/matches", async (_req,res,next)=>{
   try {
     const result=await query("SELECT id,title,team_a AS \"teamA\",team_b AS \"teamB\",status,innings,cycle FROM matches ORDER BY created_at DESC");

@@ -4,13 +4,76 @@ let user = JSON.parse(localStorage.getItem("krikbuzz_user") || "null");
 let selectedBucket = null, lastSeq = 0, socket, authMode = "login", currentMatch = null, currentScore = null;
 let feedCycle = null, feedInnings = null, currentBalls = [];
 const $ = id => document.getElementById(id);
+function escapeHtml(value){
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
 function headers(){return {"Content-Type":"application/json",...(token?{Authorization:`Bearer ${token}`}:{})};}
 async function api(path,options={}){const r=await fetch(API+path,{...options,headers:{...headers(),...(options.headers||{})}});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.error||`Request failed (${r.status})`);return data;}
-function authUI(){ $("authArea").innerHTML=user?`<span class="muted">${escapeHtml(user.name)}</span> <button class="ghost" id="logout">Log out</button>`:`<button class="ghost" id="loginOpen">Log in</button><button class="primary" id="signupOpen">Join free</button>`; $("loginOpen")?.addEventListener("click",()=>openAuth("login"));$("signupOpen")?.addEventListener("click",()=>openAuth("signup"));$("logout")?.addEventListener("click",()=>{token="";user=null;localStorage.removeItem("krikbuzz_token");localStorage.removeItem("krikbuzz_user");authUI();$("predictionMsg").textContent="Log in to submit your prediction.";});}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function openAuth(mode){authMode=mode;$("modalTitle").textContent=mode==="login"?"Welcome back":"Create your fan account";$("nameLabel").classList.toggle("hidden",mode==="login");$("authError").textContent="";$("modal").classList.remove("hidden");}
-$("loginOpen")?.addEventListener("click",()=>openAuth("login"));$("signupOpen")?.addEventListener("click",()=>openAuth("signup"));$("closeModal").onclick=()=>$("modal").classList.add("hidden");
-$("authForm").onsubmit=async e=>{e.preventDefault();try{const body={email:$("emailInput").value,password:$("passwordInput").value};if(authMode==="signup")body.name=$("nameInput").value;const d=await api(`/api/auth/${authMode}`,{method:"POST",body:JSON.stringify(body)});token=d.token;user=d.user;localStorage.setItem("krikbuzz_token",token);localStorage.setItem("krikbuzz_user",JSON.stringify(user));$("modal").classList.add("hidden");authUI();$("predictionMsg").textContent="Choose a bucket and submit your prediction.";}catch(e){$("authError").textContent=e.message;}};
+
+$("closeModal").onclick=()=> $("modal").classList.add("hidden");
+$("modal").addEventListener("click",e=>{
+  if(e.target.id==="modal") $("modal").classList.add("hidden");
+});
+
+function openAuth(mode){
+  authMode=mode;
+  $("modalTitle").textContent=mode==="login"?"Welcome back":"Create your fan account";
+  $("nameLabel").classList.toggle("hidden",mode==="login");
+  $("authError").textContent="";
+  $("modal").classList.remove("hidden");
+}
+
+function authUI(){
+  $("authArea").innerHTML=user
+    ? `<span class="muted">${escapeHtml(user.name)}</span> <button class="ghost" id="logout">Log out</button>`
+    : `<button class="ghost" id="loginOpen">Log in</button><button class="primary" id="signupOpen">Join free</button>`;
+
+  if(user){
+    $("logout").onclick=()=>{
+      token="";
+      user=null;
+      localStorage.removeItem("krikbuzz_token");
+      localStorage.removeItem("krikbuzz_user");
+      authUI();
+    };
+  }else{
+    $("loginOpen").onclick=()=>openAuth("login");
+    $("signupOpen").onclick=()=>openAuth("signup");
+  }
+
+  $("authForm").onsubmit=async e=>{
+    e.preventDefault();
+    try{
+      const body={
+        email:$("emailInput").value.trim(),
+        password:$("passwordInput").value
+      };
+      if(authMode==="signup") body.name=$("nameInput").value.trim();
+
+      const d=await api(`/api/auth/${authMode}`,{
+        method:"POST",
+        body:JSON.stringify(body)
+      });
+
+      token=d.token;
+      user=d.user;
+      localStorage.setItem("krikbuzz_token",token);
+      localStorage.setItem("krikbuzz_user",JSON.stringify(user));
+      $("modal").classList.add("hidden");
+      authUI();
+      $("predictionMsg").textContent="Choose a bucket and submit your prediction.";
+    }catch(e){
+      $("authError").textContent=e.message;
+    }
+  };
+}
 function renderBall(b){lastSeq=Math.max(lastSeq,Number(b.seq));const item=document.createElement("div");item.className="feed-item";const result=b.isWicket?"W":(Number(b.runs)+Number(b.extras));item.innerHTML=`<span class="ball-number">${b.over}.${b.ball}</span><span class="ball-result ${b.isWicket?"wicket":""}">${result}${b.extraType?" +"+b.extraType:""}</span><span class="ball-detail">${escapeHtml(b.batter)} · ${escapeHtml(b.bowler)}</span>`;$("feed").prepend(item);while($("feed").children.length>12)$("feed").lastChild.remove();$("updated").textContent=new Date().toLocaleTimeString();}
 
 function updatePredictionTarget(){
