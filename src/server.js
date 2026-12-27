@@ -20,7 +20,24 @@ app.use(express.json({ limit: "20kb" }));
 app.use(express.static(path.join(__dirname, "../public")));
 app.use("/api", rateLimit({ windowMs: 60_000, limit: 300, standardHeaders: true, legacyHeaders: false }));
 
-app.get("/api/health", (_req,res)=>res.json({status:"ok"}));
+app.get("/api/health", async (_req, res) => {
+  try {
+    await query("SELECT 1");
+    return res.status(200).json({
+      status: "ok",
+      backend: "healthy",
+      database: "connected",
+      timestamp: new Date().toISOString()
+    });
+  } catch (error) {
+    console.error("Health check database failure:", error.message);
+    return res.status(503).json({
+      status: "error",
+      backend: "healthy",
+      database: "disconnected"
+    });
+  }
+});
 
 app.post("/api/auth/signup", async (req,res,next)=>{
   try {
